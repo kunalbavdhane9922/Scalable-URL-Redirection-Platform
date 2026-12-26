@@ -54,3 +54,6 @@ validation/
 
 # Backups
 backups/
+
+# Embedded deploy repo
+url-shortener-cf-deploy/
