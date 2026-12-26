@@ -1,13 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import {
-  ArrowRight,
-  Clock3,
-  History,
-  ShieldCheck,
-  Sparkles,
-  UserRound,
-} from 'lucide-react';
+import { ArrowRight, UserRound } from 'lucide-react';
 import SiteHeader from '../components/SiteHeader.jsx';
 import Footer from '../components/Footer.jsx';
 import ShortenForm from '../components/ShortenForm.jsx';
@@ -19,21 +12,21 @@ function compact(value) {
   return new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format(value);
 }
 
-const VALUES = [
+const CAPABILITIES = [
   {
-    icon: History,
-    title: 'Your history, saved',
-    body: 'Sign in and every link you shorten is stored to your account — searchable, editable, and available on any device.',
+    num: '01',
+    title: 'Saved history across devices',
+    body: 'Sign in and every link you shorten is stored to your account — searchable, editable, and ready whenever you need to update a destination.',
   },
   {
-    icon: Clock3,
-    title: 'Expiry on your terms',
-    body: 'Set a link to disappear after an hour, a week, or a custom date. Change or clear it any time from your dashboard.',
+    num: '02',
+    title: 'Expiry on your schedule',
+    body: 'Set a link to retire after an hour, a week, or a specific date. Change or clear expiration at any time without breaking your workflow.',
   },
   {
-    icon: ShieldCheck,
-    title: 'Private by default',
-    body: 'Links are yours alone. Other accounts cannot list, open, or change them — not even by guessing the code.',
+    num: '03',
+    title: 'Strict owner isolation',
+    body: 'Links created while signed in belong strictly to your account. Other users cannot list, inspect, retarget, or disable them.',
   },
 ];
 
@@ -54,110 +47,105 @@ export default function Landing() {
       <SiteHeader />
 
       <main>
-        <section className="hero hero-landing">
-          <div className="hero-glow hero-glow-a" />
-          <div className="hero-glow hero-glow-b" />
-          <div className="hero-grid" aria-hidden="true" />
+        <section className="hero hero-split">
+          <div className="container hero-split-grid">
+            <div className="hero-copy">
+              <p className="hero-kicker">URL Shortener · L1/L2 Cached Redirects</p>
+              <h1 className="hero-title">
+                Short links that stay under your control.
+              </h1>
+              <p className="hero-sub">
+                Paste any URL to create a short link immediately — no account
+                required. Sign in when you want a permanent history, editable
+                destinations, expiry dates, and click breakdowns.
+              </p>
 
-          <div className="container hero-inner">
-            <span className="eyebrow">
-              <Sparkles size={14} />
-              Short links that remember you
-            </span>
-
-            <h1 className="hero-title">
-              Shorten a link.
-              <span className="hero-gradient"> Keep the history.</span>
-            </h1>
-            <p className="hero-sub">
-              Paste any URL and get a short link instantly — no account needed.
-              Sign in to keep every link, edit destinations, set expiry, and watch
-              the clicks add up.
-            </p>
-
-            <div className="hero-form-card">
-              <ShortenForm showManageLink />
-              <div className="hero-form-footer">
-                <span>Instant &amp; free</span>
-                <span className="dot-sep" />
-                <span>No account to create</span>
-                <span className="dot-sep" />
-                <span>Custom aliases</span>
-                <span className="dot-sep" />
-                <span>Expiring links</span>
+              <div className="hero-stats-strip">
+                <div className="hero-stat-item">
+                  <strong>{stats ? compact(stats.totalLinks) : '—'}</strong>
+                  <span>Links created</span>
+                </div>
+                <div className="hero-stat-item">
+                  <strong>{stats ? compact(stats.totalClicks) : '—'}</strong>
+                  <span>Clicks served</span>
+                </div>
+                <div className="hero-stat-item">
+                  <strong>{stats ? compact(stats.activeLinks) : '—'}</strong>
+                  <span>Active links</span>
+                </div>
+                <div className="hero-stat-item">
+                  <strong>&lt; 10ms</strong>
+                  <span>Warm p50</span>
+                </div>
               </div>
             </div>
 
-            <div className="hero-stats">
-              <div className="hero-stat">
-                <strong>{stats ? compact(stats.totalLinks) : '—'}</strong>
-                <span>Links created</span>
+            <div className="hero-tool-card">
+              <div className="hero-tool-head">
+                <span className="hero-tool-title">Create a short link</span>
+                <span className="hero-tool-meta">Base62 or custom alias</span>
               </div>
-              <div className="hero-stat">
-                <strong>{stats ? compact(stats.totalClicks) : '—'}</strong>
-                <span>Clicks redirected</span>
-              </div>
-              <div className="hero-stat">
-                <strong>{stats ? compact(stats.activeLinks) : '—'}</strong>
-                <span>Active right now</span>
-              </div>
-              <div className="hero-stat">
-                <strong>&lt; 10ms</strong>
-                <span>Warm redirect p50</span>
+              <ShortenForm showManageLink />
+              <div className="hero-form-footer">
+                <span>Free &amp; instant</span>
+                <span className="dot-sep" />
+                <span>QR code included</span>
+                <span className="dot-sep" />
+                <span>Optional expiry</span>
               </div>
             </div>
           </div>
         </section>
 
-        <section className="section landing-values">
-          <div className="container">
-            <div className="section-head">
-              <span className="eyebrow eyebrow-light">Why sign in</span>
-              <h2>Anonymous links work. Accounts keep them.</h2>
+        <section className="section editorial-section">
+          <div className="container editorial-grid">
+            <div className="editorial-intro">
+              <p className="section-label">Accounts &amp; Control</p>
+              <h2>Public to shorten. Private to manage.</h2>
               <p>
-                Shortening stays public. Create an account when you want your links
-                stored, searchable, and under your control.
+                Anonymous links work right away. Creating an account keeps your
+                history organized and gives you full lifecycle control.
               </p>
             </div>
 
-            <div className="value-grid">
-              {VALUES.map(({ icon: Icon, title, body }) => (
-                <article key={title} className="value-card">
-                  <span className="value-icon"><Icon size={19} /></span>
-                  <h3>{title}</h3>
-                  <p>{body}</p>
-                </article>
+            <ol className="capability-list">
+              {CAPABILITIES.map(({ num, title, body }) => (
+                <li key={num} className="capability-row">
+                  <span className="capability-num">{num}</span>
+                  <div>
+                    <h3>{title}</h3>
+                    <p>{body}</p>
+                  </div>
+                </li>
               ))}
-            </div>
+            </ol>
           </div>
         </section>
 
         <section className="cta-section">
           <div className="container">
-            <div className="cta-card">
-              <div className="cta-glow" />
+            <div className="cta-banner">
               <div>
-                <span className="eyebrow">Ready when you are</span>
-                <h2>{user ? 'Your dashboard is waiting.' : 'Keep your links in one place.'}</h2>
+                <h2>{user ? 'Your dashboard is ready.' : 'Keep all your links in one place.'}</h2>
                 <p>
                   {user
-                    ? 'Jump back in to manage destinations, expiry dates, and click analytics.'
-                    : 'Create a free account with Google, GitHub, or email. Your existing links stay exactly where they are.'}
+                    ? 'Manage destinations, expiry dates, QR codes, and click analytics.'
+                    : 'Sign in with Google, GitHub, or email. Existing links stay untouched.'}
                 </p>
               </div>
               <div className="cta-actions">
                 {user ? (
-                  <Link to="/dashboard" className="btn btn-glow">
+                  <Link to="/dashboard" className="btn btn-primary">
                     <UserRound size={16} />
                     Open dashboard
                   </Link>
                 ) : (
                   <>
-                    <Link to="/register" className="btn btn-glow">
+                    <Link to="/register" className="btn btn-primary">
                       Create account
                       <ArrowRight size={16} />
                     </Link>
-                    <Link to="/login" className="btn btn-outline">Sign in</Link>
+                    <Link to="/login" className="btn btn-ghost">Sign in</Link>
                   </>
                 )}
               </div>

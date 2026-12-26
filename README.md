@@ -40,6 +40,10 @@ Request paths:
 - **Accounts** Google/GitHub OAuth or email/password create a hashed password, an opaque cookie session, and email verification/reset tokens. Links created while signed in carry `urls.user_id`; listing and mutation are scoped to that owner.
 - **Management** list, retarget, expiry, disable, and stats require a signed-in session scoped to the owner. The admin API key remains an operator-level scope for global views.
 
+## Documentation
+
+The full project documentation lives in [`docs/`](docs/README.md): overview, architecture, data model, authentication and authorization, API reference, deployment and operations, testing, and security. It includes the verified test inventory (10 suites / 91 tests), the 46-check smoke suite, and load-test results.
+
 ## Stack
 
 | Layer | Choice | Why |

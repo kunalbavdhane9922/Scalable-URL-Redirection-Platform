@@ -117,7 +117,7 @@ export default function SiteHeader() {
     <header className={`site-header ${scrolled ? 'is-scrolled' : ''}`}>
       <div className="site-header-inner">
         <Link to="/" className="brand-link" onClick={close}>
-          <Logo dark />
+          <Logo />
         </Link>
 
         <div className="site-header-actions">
@@ -125,7 +125,7 @@ export default function SiteHeader() {
             <span className="header-ghost" aria-hidden="true" />
           ) : user ? (
             <>
-              <Link to="/dashboard" className="btn btn-glow btn-sm">
+              <Link to="/dashboard" className="btn btn-primary btn-sm">
                 <LayoutDashboard size={15} />
                 Dashboard
               </Link>
@@ -133,8 +133,8 @@ export default function SiteHeader() {
             </>
           ) : (
             <>
-              <Link to="/login" className="btn btn-text btn-sm">Sign in</Link>
-              <Link to="/register" className="btn btn-glow btn-sm">
+              <Link to="/login" className="btn btn-ghost btn-sm">Sign in</Link>
+              <Link to="/register" className="btn btn-primary btn-sm">
                 Create account
                 <ArrowUpRight size={15} />
               </Link>

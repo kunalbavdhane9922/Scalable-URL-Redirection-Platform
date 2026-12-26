@@ -1,0 +1,20 @@
+# Netlify configuration for the Shortly React SPA (Base directory: frontend)
+
+# Uncomment and set your hosted backend origin when deploying the Fastify API:
+# [[redirects]]
+#   from = "/api/*"
+#   to = "https://your-backend-origin.example.com/api/:splat"
+#   status = 200
+#   force = true
+#
+# [[redirects]]
+#   from = "/health"
+#   to = "https://your-backend-origin.example.com/health"
+#   status = 200
+#   force = true
+
+# SPA fallback so /login, /register, and /dashboard load cleanly on refresh
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

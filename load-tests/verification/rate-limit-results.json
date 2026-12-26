@@ -1,0 +1,50 @@
+{
+  "target": "http://localhost:8080",
+  "testedAt": "2026-10-31T16:29:11.302Z",
+  "fixture": {
+    "code": "rlcheckmvwm8zra"
+  },
+  "account": {
+    "email": "k6-rl-mvwm8zra@example.test"
+  },
+  "redirect": {
+    "sent": 1300,
+    "statusCounts": {
+      "302": 1200,
+      "429": 100
+    },
+    "first429At": 1199,
+    "sameIpAfterLimit": 429,
+    "spoofedXffAfterLimit": 302
+  },
+  "isolation": {
+    "healthWhileRedirectLimited": 200,
+    "shortenWhileRedirectLimited": 201
+  },
+  "shorten": {
+    "sent": 24,
+    "statusCounts": {
+      "201": 18,
+      "429": 6
+    },
+    "first429At": 18,
+    "spoofedXffWhileBlocked": 201
+  },
+  "manage": {
+    "sent": 250,
+    "statusCounts": {
+      "200": 240,
+      "429": 10
+    },
+    "first429At": 239
+  },
+  "auth": {
+    "sent": 25,
+    "statusCounts": {
+      "401": 20,
+      "429": 5
+    },
+    "first429At": 20,
+    "spoofedXffWhileBlocked": 401
+  }
+}

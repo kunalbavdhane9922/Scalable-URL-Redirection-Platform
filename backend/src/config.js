@@ -165,6 +165,10 @@ const config = {
     blockMs: toInt(process.env.QUEUE_BLOCK_MS, 5000),
     maxRetries: toInt(process.env.QUEUE_MAX_RETRIES, 3),
     claimIdleMs: toInt(process.env.QUEUE_CLAIM_IDLE_MS, 60000),
+    // Streams are not TTL-evictable, so they must bound themselves or they
+    // eventually fill maxmemory and evict the whole cache/rate-limit keyspace.
+    maxStreamLength: toInt(process.env.QUEUE_STREAM_MAX_LEN, 100000),
+    deadLetterMaxLength: toInt(process.env.QUEUE_DEAD_LETTER_MAX_LEN, 10000),
   },
 
   clickBuffer: {

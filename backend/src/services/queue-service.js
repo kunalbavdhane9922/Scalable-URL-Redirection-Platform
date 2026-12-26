@@ -29,11 +29,30 @@ function streamFields(eventType, payload) {
 }
 
 /**
+ * MAXLEN ~ keeps the stream bounded without an exact-trim cost per XADD.
+ * Streams have no TTL and are not evictable under volatile-lru, so an
+ * unbounded stream can grow until it consumes all of Redis maxmemory and
+ * evicts every cache and rate-limit key. MAXLEN trims the oldest entries
+ * regardless of delivery, so the limit is sized above peak backlog: in normal
+ * operation only already-consumed entries are dropped, while a consumer that
+ * lags for a very long time loses the oldest events (acceptable for the
+ * log-only lifecycle handler) instead of taking down Redis.
+ */
+function maxLenArgs(limit) {
+  return ['MAXLEN', '~', String(limit)];
+}
+
+/**
  * Publish a single event. Used for low-volume events.
  */
 export async function publishEvent(redis, logger, eventType, payload) {
   try {
-    await redis.xadd(STREAM_KEY, '*', ...streamFields(eventType, payload));
+    await redis.xadd(
+      STREAM_KEY,
+      ...maxLenArgs(config.queue.maxStreamLength),
+      '*',
+      ...streamFields(eventType, payload),
+    );
   } catch (err) {
     logger?.warn({ err: err.message, eventType }, 'Failed to publish event to stream');
   }
@@ -81,17 +100,19 @@ export function enqueueClickEvent(redis, logger, shortCode, meta = {}) {
 }
 
 async function writeBatch(redis, batch) {
+  const maxLen = maxLenArgs(config.queue.maxStreamLength);
+
   if (typeof redis.pipeline === 'function') {
     const pipeline = redis.pipeline();
     for (const event of batch) {
-      pipeline.xadd(STREAM_KEY, '*', ...streamFields('link_clicked', event));
+      pipeline.xadd(STREAM_KEY, ...maxLen, '*', ...streamFields('link_clicked', event));
     }
     await pipeline.exec();
     return;
   }
 
   await Promise.all(
-    batch.map((event) => redis.xadd(STREAM_KEY, '*', ...streamFields('link_clicked', event))),
+    batch.map((event) => redis.xadd(STREAM_KEY, ...maxLen, '*', ...streamFields('link_clicked', event))),
   );
 }
 
@@ -188,10 +209,22 @@ export async function acknowledgeEvent(redis, messageId) {
   await redis.xack(STREAM_KEY, config.queue.consumerGroup, messageId);
 }
 
+/**
+ * Acknowledge a whole batch with one XACK command (XACK is variadic).
+ * A per-message ack loop costs one round trip per event and caps the worker
+ * at a few thousand events/s; a single call removes that ceiling.
+ */
+export async function acknowledgeEvents(redis, messageIds) {
+  if (!messageIds || messageIds.length === 0) return;
+  await redis.xack(STREAM_KEY, config.queue.consumerGroup, ...messageIds);
+}
+
 export async function deadLetterEvent(redis, logger, messageId, fields, reason) {
   try {
     await redis.xadd(
-      DEAD_LETTER_KEY, '*',
+      DEAD_LETTER_KEY,
+      ...maxLenArgs(config.queue.deadLetterMaxLength),
+      '*',
       'original_id', String(messageId),
       'reason', String(reason || 'unknown'),
       'fields', JSON.stringify(fields),

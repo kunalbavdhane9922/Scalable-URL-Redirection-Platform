@@ -8,7 +8,7 @@ import { queries } from '../db/queries.js';
 import {
   ensureConsumerGroup,
   readEvents,
-  acknowledgeEvent,
+  acknowledgeEvents,
   claimStaleEvents,
   deadLetterEvent,
 } from '../services/queue-service.js';
@@ -123,10 +123,8 @@ async function processMessages(messages) {
   if (clicks.length > 0) {
     try {
       await handleClickBatch(pgPool, logger, clicks.map((c) => c.payload));
-      for (const click of clicks) {
-        await acknowledgeEvent(redis, click.messageId);
-        attempts.delete(click.messageId);
-      }
+      await acknowledgeEvents(redis, clicks.map((c) => c.messageId));
+      for (const click of clicks) attempts.delete(click.messageId);
     } catch (err) {
       for (const click of clicks) {
         await failOrDeadLetter(click.messageId, click.fields, 'link_clicked', err);
@@ -134,14 +132,18 @@ async function processMessages(messages) {
     }
   }
 
+  const lifecycleAcks = [];
   for (const event of others) {
     try {
       await handleLifecycleEvent(pgPool, logger, event.eventType, event.payload);
-      await acknowledgeEvent(redis, event.messageId);
+      lifecycleAcks.push(event.messageId);
       attempts.delete(event.messageId);
     } catch (err) {
       await failOrDeadLetter(event.messageId, event.fields, event.eventType, err);
     }
+  }
+  if (lifecycleAcks.length > 0) {
+    await acknowledgeEvents(redis, lifecycleAcks);
   }
 }
 
@@ -153,6 +155,7 @@ async function processOutbox() {
       try {
         await redis.xadd(
           config.queue.streamKey,
+          'MAXLEN', '~', String(config.queue.maxStreamLength),
           '*',
           'event_type', event.event_type,
           'payload', JSON.stringify(event.payload),

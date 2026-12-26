@@ -1,12 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
-import { Check, Copy, Link2, Loader2 } from 'lucide-react';
+import { Check, Copy, Loader2 } from 'lucide-react';
+import logoImg from '../assets/logo.png';
 
 export function Logo({ size = 28, dark = false }) {
   return (
     <span className="logo" aria-label="Shortly">
-      <span className="logo-mark" style={{ width: size, height: size }}>
-        <Link2 size={size * 0.58} strokeWidth={2.4} />
-      </span>
+      <img
+        src={logoImg}
+        alt=""
+        width={size}
+        height={size}
+        className="logo-img"
+      />
       <span className={`logo-word ${dark ? 'on-dark' : ''}`}>
         Short<span>ly</span>
       </span>
